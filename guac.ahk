@@ -281,6 +281,10 @@ ReadXls:
 	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")			; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] ;array of column letters
 	xls_sheet := oWorkbook.Sheets("New Draft")
+	; tmp := xls_sheet.Range("E5").value
+	xls_sheet.UsedRange.ShowAllData
+	xls_sheet.UsedRange.AutoFilter()	
+	xls_sheet.UsedRange.AutoFilter(5,"2026-02-03")
 	xls_visible := xls_sheet.UsedRange.SpecialCells(12)									; SpecialCells(12) = visible cells
 	xls_hdr := Object()
 	xls_cel := Object()
@@ -293,7 +297,7 @@ ReadXls:
 	{
 		RowNum := A_Index
 		
-		for col in row.Cells															; iterate through columns
+		for col in row.Cells														; iterate through columns
 		{
 			ColNum := A_Index
 			cel := col.value															; Get value of cell
