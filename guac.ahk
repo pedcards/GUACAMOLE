@@ -409,6 +409,29 @@ getXlsHeader(sheet) {
 	}
 }
 
+readXlsHeaders(row) {
+	for col in row.Cells {
+		cel := col.Value
+		if (rownum=headerRow) {														; Row 2 is headers
+			; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
+			if instr(cel,"Pt name") {												; Fix some header names
+				cel:="Name"
+				nameCol := ColNum
+			}
+			if instr(cel,"Conf Prep Notes") {
+				cel:="Prep"
+			}
+			if instr(cel,"Scheduling Notes") {
+				cel:="Notes"
+			}
+			if RegExMatch(cel,"i)echo|imaging") {
+				cel:="Imaging"
+			}
+			xls_hdr[ColNum] := trim(cel)											; Add cel to headers xls_hdr[]
+		}
+	}
+}
+
 PatDir:
 {
 	if !(A_GuiEvent = "DoubleClick")													; Only respond to double-click in GetConfDir listview
