@@ -291,15 +291,15 @@ ReadXls:
 	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")			; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] ;array of column letters
 	xls_sheet := oWorkbook.Sheets("New Draft")
-	xls_sheet.ShowAllData
-	xls_visible := xls_sheet.UsedRange
+	xls_used := xls_sheet.UsedRange
+	maxcol := xls_used.Columns.Count
+	maxrow := xls_used.Rows.Count
+
 	xls_hdr := Object()
 	xls_cel := Object()
 	staffRow := 0
 	headerRow := 0
 	nameCol := 0
-	maxcol := xls_visible.Columns.Count
-	maxrow := xls_visible.Rows.Count
 
 	for row in xls_visible.Rows															; iterate through visible rows
 	{
