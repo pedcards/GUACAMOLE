@@ -377,6 +377,38 @@ ReadXls:
 	Return
 }
 
+getXlsHeader(sheet) {
+	xls_hdr := Object()
+	xls_cel := Object()
+	staffRow := 0
+	headerRow := 0
+	nameCol := 0
+
+	for row in sheet.Rows {
+		RowNum := A_Index
+		
+		for col in row.Cells															; iterate through columns
+		{
+			ColNum := A_Index
+			cel := col.value															; Get value of cell
+
+			if !(staffRow) && (cel ~= "i)Next Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
+				staffRow := RowNum
+				break
+			}
+			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
+				headerRow := RowNum
+				readXlsHeaders(row)
+				break
+			}
+			if (rownum>headerRow) {
+				xls_cel[ColNum] := cel													; Otherwise add value to xls_cel[]
+			}
+		}
+
+	}
+}
+
 PatDir:
 {
 	if !(A_GuiEvent = "DoubleClick")													; Only respond to double-click in GetConfDir listview
