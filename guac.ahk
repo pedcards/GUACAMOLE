@@ -295,6 +295,8 @@ ReadXls:
 	maxcol := xls_used.Columns.Count
 	maxrow := xls_used.Rows.Count
 
+	getXlsHeader(xls_used)
+
 	xls_hdr := Object()
 	xls_cel := Object()
 	staffRow := 0
