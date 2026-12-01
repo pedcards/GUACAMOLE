@@ -368,11 +368,12 @@ getXlsHeader(sheet) {
 
 			if !(staffRow) && (cel ~= "i)Next Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
 				staffRow := RowNum
+				staffcels := readXlsStaff(row)
 				break
 			}
 			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
 				headerRow := RowNum
-				headers := readXlsHeaders(row)
+				headercels := readXlsHeaders(row)
 				break
 			}
 		}
