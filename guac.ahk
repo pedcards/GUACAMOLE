@@ -295,49 +295,25 @@ ReadXls:
 	maxcol := xls_used.Columns.Count
 	maxrow := xls_used.Rows.Count
 
-	getXlsHeader(xls_used)
+	tmp:=getXlsHeader(xls_used)
+	staffRow := tmp.staff
+	headerRow := tmp.header
 
-	xls_hdr := Object()
+	xls_hdr := tmp.headers
 	xls_cel := Object()
-	staffRow := 0
-	headerRow := 0
-	nameCol := 0
+	; nameCol := ObjHasValue(xls_hdr,"Name")
 
 	for row in xls_visible.Rows															; iterate through visible rows
 	{
 		RowNum := A_Index
+		if (RowNum<=headerRow) {
+			continue
+		}
 		
 		for col in row.Cells															; iterate through columns
 		{
 			ColNum := A_Index
-			cel := col.value															; Get value of cell
-
-			if !(staffRow) && (cel ~= "i)Next Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo|PCC Fellow") {
-				staffRow := RowNum
-				break
-			}
-			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
-				headerRow := RowNum
-			}
-			if (rownum=headerRow) {														; Row 2 is headers
-				; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
-				if instr(cel,"Pt name") {												; Fix some header names
-					cel:="Name"
-					nameCol := ColNum
-				}
-				if instr(cel,"Conf Prep Notes") {
-					cel:="Prep"
-				}
-				if instr(cel,"Scheduling Notes") {
-					cel:="Notes"
-				}
-				if RegExMatch(cel,"i)echo|imaging") {
-					cel:="Imaging"
-				}
-				xls_hdr[ColNum] := trim(cel)											; Add cel to headers xls_hdr[]
-			} if (rownum>headerRow) {
-				xls_cel[ColNum] := cel													; Otherwise add value to xls_cel[]
-			}
+			xls_cel[ColNum] := col.Value												; Add value to xls_cel[]
 		}
 		xls_mrn := Round(xls_cel[ObjHasValue(xls_hdr,"MRN")])							; Get value in xls_hdr MRN column 
 		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]								; Get name from xls_hdr Name column
