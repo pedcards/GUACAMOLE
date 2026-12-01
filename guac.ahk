@@ -290,7 +290,8 @@ ReadXls:
 	FileCopy % confXls, guac.xlsx, 1								; Create a copy of the active XLS file 
 	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")			; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] ;array of column letters
-	xls_sheet := oWorkbook.Sheets("New Draft")
+	xls_sheet := oWorkbook.Worksheets("New Draft")
+	; xls_sheet.ShowAllData																; Unlocks all rows
 	xls_used := xls_sheet.UsedRange
 	maxcol := xls_used.Columns.Count
 	maxrow := xls_used.Rows.Count
