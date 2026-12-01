@@ -380,7 +380,17 @@ getXlsHeader(sheet) {
 			break
 		}
 	}
-	return {staff:staffRow,header:headerRow,headers:headers}
+	return {staff:staffRow,staffCol:staffcels,header:headerRow,headerCol:headercels}
+}
+
+readXlsStaff(row) {
+	staff := Object()
+	for col in row.Cells {
+		colNum := A_Index
+		cel := col.Value
+
+	staff[colNum]:= (cel~="Conf Date|Echo MD|MRI MD|Fellow|Conf MD") ? cel : ""
+	}
 }
 
 readXlsHeaders(row) {
