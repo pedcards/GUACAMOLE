@@ -379,10 +379,8 @@ ReadXls:
 
 getXlsHeader(sheet) {
 	xls_hdr := Object()
-	xls_cel := Object()
 	staffRow := 0
 	headerRow := 0
-	nameCol := 0
 
 	for row in sheet.Rows {
 		RowNum := A_Index
@@ -398,15 +396,15 @@ getXlsHeader(sheet) {
 			}
 			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
 				headerRow := RowNum
-				readXlsHeaders(row)
+				headers := readXlsHeaders(row)
 				break
 			}
-			if (rownum>headerRow) {
-				xls_cel[ColNum] := cel													; Otherwise add value to xls_cel[]
-			}
 		}
-
+		if ((staffRow)&&(headerRow)) {
+			break
+		}
 	}
+	return {staff:staffRow,header:headerRow,headers:headers}
 }
 
 readXlsHeaders(row) {
