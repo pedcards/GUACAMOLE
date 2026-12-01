@@ -408,26 +408,45 @@ getXlsHeader(sheet) {
 }
 
 readXlsHeaders(row) {
+	hdr := Object()
 	for col in row.Cells {
+		colNum := A_Index
 		cel := col.Value
-		if (rownum=headerRow) {														; Row 2 is headers
-			; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
-			if instr(cel,"Pt name") {												; Fix some header names
-				cel:="Name"
-				nameCol := ColNum
-			}
-			if instr(cel,"Conf Prep Notes") {
-				cel:="Prep"
-			}
-			if instr(cel,"Scheduling Notes") {
-				cel:="Notes"
-			}
-			if RegExMatch(cel,"i)echo|imaging") {
-				cel:="Imaging"
-			}
-			xls_hdr[ColNum] := trim(cel)											; Add cel to headers xls_hdr[]
+		; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
+		if instr(cel,"Pt name") {												; Fix some header names
+			cel:="Name"
 		}
+		if instr(cel,"Conf Prep Notes") {
+			cel:="Prep"
+		}
+		if instr(cel,"Scheduling Notes") {
+			cel:="Notes"
+		}
+		if RegExMatch(cel,"i)echo|imaging") {
+			cel:="Imaging"
+		}
+		if instr(cel,"Date Received") {
+			cel:="Received"
+		}
+		if instr(cel,"Present By") {
+			cel:="Due"
+		}
+		if instr(cel,"Pt Location") {
+			cel:="Location"
+		}
+		if instr(cel,"PCC Date") {
+			cel:="PCC-Date"
+		}
+		if instr(cel,"Age") {
+			cel:="Age"
+		}
+		if instr(cel,"Proposed Intervention") {
+			cel:="Proposed"
+		}
+
+		hdr[ColNum] := trim(cel)												; Add cel to headers xls_hdr[]
 	}
+	return hdr
 }
 
 PatDir:
