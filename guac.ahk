@@ -299,17 +299,16 @@ ReadXls:
 	staffRow := tmp.staff
 	headerRow := tmp.header
 
-	xls_hdr := tmp.headers
-	xls_cel := Object()
-	; nameCol := ObjHasValue(xls_hdr,"Name")
+	xls_hdr := tmp.headerCol
 
-	for row in xls_visible.Rows															; iterate through visible rows
+	for row in xls_used.Rows															; iterate through visible rows
 	{
 		RowNum := A_Index
 		if (RowNum<=headerRow) {
 			continue
 		}
 		
+		xls_cel := Object()
 		for col in row.Cells															; iterate through columns
 		{
 			ColNum := A_Index
