@@ -397,8 +397,11 @@ readXlsStaff(row) {
 		colNum := A_Index
 		cel := col.Value
 
-	staff[colNum]:= (cel~="Conf Date|Echo MD|MRI MD|Fellow|Conf MD") ? cel : ""
+		if (cel) {
+			staff.Push(trim(cel,": "))
+		}
 	}
+	return staff
 }
 
 readXlsHeaders(row) {
