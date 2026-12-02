@@ -319,6 +319,9 @@ ReadXls:
 			ColNum := A_Index
 			xls_cel[ColNum] := col.Value												; Add value to xls_cel[]
 		}
+		if !(xls_cel[dateCol]=hdrDate) {
+			continue
+		}
 		xls_mrn := Round(xls_cel[ObjHasValue(xls_hdr,"MRN")])							; Get value in xls_hdr MRN column 
 		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]								; Get name from xls_hdr Name column
 		if !(xls_mrn) {																	; Empty MRN, move on
