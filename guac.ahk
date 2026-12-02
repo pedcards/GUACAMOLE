@@ -296,15 +296,17 @@ ReadXls:
 	maxcol := xls_used.Columns.Count
 	maxrow := xls_used.Rows.Count
 
-	tmp:=getXlsHeader(xls_used)
-	staffRow := tmp.staffRow
-	headerRow := tmp.headerRow
-	xls_hdr := tmp.headerCol
+	banner:=getXlsHeader(xls_used)
+	xls_staff := banner.staffCol
+	xls_hdr := banner.headerCol
+	hdrDate := xls_staff[ObjHasValue(xls_staff,"Next Conf Date")+1]
+	dateCol := ObjHasValue(xls_hdr,"PCC-date")
+	hdrDate := RegExReplace(dt.mm,"^0") "/" RegExReplace(dt.dd,"^0") "/" dt.yyyy
 
 	for row in xls_used.Rows															; iterate through visible rows
 	{
 		RowNum := A_Index
-		if (RowNum<=headerRow) {
+		if (RowNum<=banner.headerRow) {
 			continue
 		}
 		if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
