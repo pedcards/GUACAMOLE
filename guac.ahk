@@ -298,8 +298,8 @@ ReadXls:
 
 	banner:=getXlsHeader(xls_used)
 	xls_staff := banner.staffCol
-	xls_hdr := banner.headerCol
 	hdrDate := xls_staff[ObjHasValue(xls_staff,"Next Conf Date")+1]
+	xls_hdr := banner.headerCol
 	dateCol := ObjHasValue(xls_hdr,"PCC-date")
 	hdrDate := RegExReplace(dt.mm,"^0") "/" RegExReplace(dt.dd,"^0") "/" dt.yyyy
 
