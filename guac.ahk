@@ -373,7 +373,7 @@ getXlsHeader(sheet) {
 			ColNum := A_Index
 			cel := col.value															; Get value of cell
 
-			if !(staffRow) && (cel ~= "i)Next Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
+			if !(staffRow) && (cel ~= "i)Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
 				staffRow := RowNum
 				staffcels := readXlsStaff(row)
 				break
