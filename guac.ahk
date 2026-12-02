@@ -297,9 +297,8 @@ ReadXls:
 	maxrow := xls_used.Rows.Count
 
 	tmp:=getXlsHeader(xls_used)
-	staffRow := tmp.staff
-	headerRow := tmp.header
-
+	staffRow := tmp.staffRow
+	headerRow := tmp.headerRow
 	xls_hdr := tmp.headerCol
 
 	for row in xls_used.Rows															; iterate through visible rows
@@ -381,7 +380,7 @@ getXlsHeader(sheet) {
 			break
 		}
 	}
-	return {staff:staffRow,staffCol:staffcels,header:headerRow,headerCol:headercels}
+	return {staffRow:staffRow,staffCol:staffcels,headerRow:headerRow,headerCol:headercels}
 }
 
 readXlsStaff(row) {
