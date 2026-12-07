@@ -190,9 +190,6 @@ GetConfDir:
 		if (tmpExt) {														; evaluate files with extensions
 			if (tmpNm ~= "i)(\~\$|(FT - |Fast.?Track|-FT|\sFT|\sPrep\.))")	; exclude temp and "Fast Track" files
 				continue
-			if (tmpNm ~= "i)(PCC)?.*\d{1,2}\.\d{1,2}\.\d{2,4}.*xls") {		; find XLS that matches PCC 3.29.16.xlsx
-				confXls := tmpNm
-			}
 			continue
 		}
 		fNam := tmpNm
