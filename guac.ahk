@@ -290,7 +290,7 @@ ReadXls:
 	FileCopy % confXls, guac.xlsx, 1								; Create a copy of the active XLS file 
 	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")			; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] ;array of column letters
-	xls_sheet := oWorkbook.Worksheets("New Draft")
+	xls_sheet := oWorkbook.Worksheets("New Format")
 	; xls_sheet.ShowAllData																; Unlocks all rows
 	xls_used := xls_sheet.UsedRange
 	maxcol := xls_used.Columns.Count
@@ -298,7 +298,7 @@ ReadXls:
 
 	banner:=getXlsHeader(xls_used)
 	xls_staff := banner.staffCol
-	hdrDate := xls_staff[ObjHasValue(xls_staff,"Next Conf Date")+1]
+	hdrDate := xls_staff[ObjHasValue(xls_staff,"Conf Date")+1]
 	xls_hdr := banner.headerCol
 	dateCol := ObjHasValue(xls_hdr,"PCC-date")
 	hdrDate := RegExReplace(dt.mm,"^0") "/" RegExReplace(dt.dd,"^0") "/" dt.yyyy
@@ -343,7 +343,7 @@ ReadXls:
 			gXml.addElement("diagnosis",xls_id,xls_cel[ObjHasValue(xls_hdr,"Diagnosis")]) ; Add diagnostics and Diagnosis
 		}
 		if !IsObject(gXml.selectSingleNode(xls_id "/prep")) {
-			gXml.addElement("prep",xls_id,xls_cel[ObjHasValue(xls_hdr,"Prep")])
+			gXml.addElement("prep",xls_id,xls_cel[ObjHasValue(xls_hdr,"Studies")])
 		}
 		if !IsObject(gXml.selectSingleNode(xls_id "/notes")) {
 			gXml.addElement("notes",xls_id,xls_cel[ObjHasValue(xls_hdr,"Notes")])
