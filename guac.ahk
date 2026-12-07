@@ -23,7 +23,7 @@ Initialization:
 	{
 		isDevt := true
 		netdir := A_WorkingDir "\devfiles\Tuesday_Conference"						; local files
-		confDT := "20260630140000"
+		confDT := "20261208140000"
 		tmp := CMsgBox("Development","Choose date"
 			, confDT "|TODAY")
 		if (tmp="TODAY") {
