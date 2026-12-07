@@ -306,9 +306,9 @@ ReadXls:
 		if (RowNum<=banner.headerRow) {
 			continue
 		}
-		if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
-			continue
-		}
+		; if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
+		; 	continue
+		; }
 		
 		xls_cel := Object()
 		for col in row.Cells															; iterate through columns
