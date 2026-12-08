@@ -23,7 +23,7 @@ Initialization:
 	{
 		isDevt := true
 		netdir := A_WorkingDir "\devfiles\Tuesday_Conference"						; local files
-		confDT := "20240514140000"
+		confDT := "20261208140000"
 		tmp := CMsgBox("Development","Choose date"
 			, confDT "|TODAY")
 		if (tmp="TODAY") {
@@ -42,6 +42,7 @@ Initialization:
 
 	firstRun := true
 	SplashImage, % netdir "\guac.jpg", B2 
+	confXls := netdir "\PCC Agenda.xlsx"
 
 	datedir := Object()
 	mo := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
@@ -189,9 +190,6 @@ GetConfDir:
 		if (tmpExt) {														; evaluate files with extensions
 			if (tmpNm ~= "i)(\~\$|(FT - |Fast.?Track|-FT|\sFT|\sPrep\.))")	; exclude temp and "Fast Track" files
 				continue
-			if (tmpNm ~= "i)(PCC)?.*\d{1,2}\.\d{1,2}\.\d{2,4}.*xls") {		; find XLS that matches PCC 3.29.16.xlsx
-				confXls := tmpNm
-			}
 			continue
 		}
 		fNam := tmpNm
@@ -289,63 +287,42 @@ ReadXls:
 	FileCopy % confXls, guac.xlsx, 1								; Create a copy of the active XLS file 
 	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")			; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] ;array of column letters
-	xls_hdr := Object()
-	xls_cel := Object()
-	staffRow := 0
-	headerRow := 0
-	nameCol := 0
-	maxcol := 1
+	xls_sheet := oWorkbook.Worksheets("New Format")
+	; xls_sheet.ShowAllData																; Unlocks all rows
+	xls_used := xls_sheet.UsedRange
+	maxcol := xls_used.Columns.Count
+	maxrow := xls_used.Rows.Count
 
-	Loop 
+	banner:=getXlsHeader(xls_used)
+	xls_staff := banner.staffCol
+	hdrDate := xls_staff[ObjHasValue(xls_staff,"Conf Date")+1]
+	xls_hdr := banner.headerCol
+	dateCol := ObjHasValue(xls_hdr,"PCC-date")
+	hdrDate := RegExReplace(dt.mm,"^0") "/" RegExReplace(dt.dd,"^0") "/" dt.yyyy
+
+	for row in xls_used.Rows															; iterate through visible rows
 	{
-		RowNum := A_Index																; Loop through rows in RowNum
-		Loop
-		{	
-			ColNum := A_Index															; Iterate through columns
-			cel := oWorkbook.Sheets(1).Range(colArr[ColNum] RowNum).value				; Get value of colNum rowNum (e.g. C4)
-			if (colnum>maxcol) {														; Extend maxcol (largest col) when we have passed the old max
-				if (cel="") {
-					break
-				}
-				maxcol:=colnum
-			}
-			; if ((cel="") && (colnum=maxcol))											; Find max column
-			; 	break
-			if !(staffRow) && (cel ~= "i)\d{1,2}.\d{1,2}.\d{2,4}|Echo|PCC Fellow") {
-				staffRow := RowNum
-				break
-			}
-			if (cel ~= "i)Patient name|MRN|Cardiologist|Order") {
-				headerRow := RowNum
-			}
-			if (rownum=headerRow) {														; Row 2 is headers
-				; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
-				if instr(cel,"Patient name") {											; Fix some header names
-					cel:="Name"
-					nameCol := ColNum
-				}
-				if instr(cel,"Conference prep") {
-					cel:="Prep"
-				}
-				if instr(cel,"scheduling notes") {
-					cel:="Notes"
-				}
-				if RegExMatch(cel,"i)echo|imaging") {
-					cel:="Imaging"
-				}
-				xls_hdr[ColNum] := trim(cel)											; Add cel to headers xls_hdr[]
-			} if (rownum>headerRow) {
-				xls_cel[ColNum] := cel													; Otherwise add value to xls_cel[]
-			}
+		RowNum := A_Index
+		if (RowNum<=banner.headerRow) {
+			continue
+		}
+		; if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
+		; 	continue
+		; }
+		
+		xls_cel := Object()
+		for col in row.Cells															; iterate through columns
+		{
+			ColNum := A_Index
+			xls_cel[ColNum] := col.Value												; Add value to xls_cel[]
+		}
+		if !(xls_cel[dateCol]=hdrDate) {
+			continue
 		}
 		xls_mrn := Round(xls_cel[ObjHasValue(xls_hdr,"MRN")])							; Get value in xls_hdr MRN column 
 		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]								; Get name from xls_hdr Name column
 		if !(xls_mrn) {																	; Empty MRN, move on
-			if (headerRow) && (RowNum>headerRow) {										; No MRN past headerrow means last row
-				break
-			} else {
-				Continue
-			}
+			Continue
 		}
 		xls_nameL := RegExReplace(strX(xls_name,"",1,1,",",1,1),"\'","_")
 		StringUpper, xls_nameUP, xls_nameL												; Name in upper case
@@ -363,7 +340,7 @@ ReadXls:
 			gXml.addElement("diagnosis",xls_id,xls_cel[ObjHasValue(xls_hdr,"Diagnosis")]) ; Add diagnostics and Diagnosis
 		}
 		if !IsObject(gXml.selectSingleNode(xls_id "/prep")) {
-			gXml.addElement("prep",xls_id,xls_cel[ObjHasValue(xls_hdr,"Prep")])
+			gXml.addElement("prep",xls_id,xls_cel[ObjHasValue(xls_hdr,"Studies")])
 		}
 		if !IsObject(gXml.selectSingleNode(xls_id "/notes")) {
 			gXml.addElement("notes",xls_id,xls_cel[ObjHasValue(xls_hdr,"Notes")])
@@ -378,6 +355,92 @@ ReadXls:
 	oExcel.DisplayAlerts := false
 	oExcel.quit
 	Return
+}
+
+getXlsHeader(sheet) {
+	xls_hdr := Object()
+	staffRow := 0
+	headerRow := 0
+
+	for row in sheet.Rows {
+		RowNum := A_Index
+		
+		for col in row.Cells															; iterate through columns
+		{
+			ColNum := A_Index
+			cel := col.value															; Get value of cell
+
+			if !(staffRow) && (cel ~= "i)Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
+				staffRow := RowNum
+				staffcels := readXlsStaff(row)
+				break
+			}
+			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
+				headerRow := RowNum
+				headercels := readXlsHeaders(row)
+				break
+			}
+		}
+		if ((staffRow)&&(headerRow)) {
+			break
+		}
+	}
+	return {staffRow:staffRow,staffCol:staffcels,headerRow:headerRow,headerCol:headercels}
+}
+
+readXlsStaff(row) {
+	staff := Object()
+	for col in row.Cells {
+		colNum := A_Index
+		cel := col.Value
+
+		if (cel) {
+			staff.Push(trim(cel,": "))
+		}
+	}
+	return staff
+}
+
+readXlsHeaders(row) {
+	hdr := Object()
+	for col in row.Cells {
+		colNum := A_Index
+		cel := col.Value
+		; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
+		if instr(cel,"Pt name") {												; Fix some header names
+			cel:="Name"
+		}
+		if instr(cel,"Conf Prep Notes") {
+			cel:="Prep"
+		}
+		if instr(cel,"Scheduling Notes") {
+			cel:="Notes"
+		}
+		if RegExMatch(cel,"i)echo|imaging") {
+			cel:="Imaging"
+		}
+		if instr(cel,"Date Received") {
+			cel:="Received"
+		}
+		if instr(cel,"Present By") {
+			cel:="Due"
+		}
+		if instr(cel,"Pt Location") {
+			cel:="Location"
+		}
+		if instr(cel,"PCC Date") {
+			cel:="PCC-Date"
+		}
+		if instr(cel,"Age") {
+			cel:="Age"
+		}
+		if instr(cel,"Proposed Intervention") {
+			cel:="Proposed"
+		}
+
+		hdr[ColNum] := trim(cel)												; Add cel to headers xls_hdr[]
+	}
+	return hdr
 }
 
 PatDir:
